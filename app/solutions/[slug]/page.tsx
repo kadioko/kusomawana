@@ -3,8 +3,6 @@ import { notFound } from "next/navigation";
 import { solutionGroups } from "@/content/solutions";
 import MathText from "@/components/MathText";
 
-export const dynamicParams = false;
-
 export function generateStaticParams() {
   return solutionGroups.map((group) => ({ slug: group.slug }));
 }
@@ -13,12 +11,11 @@ export const metadata = {
   title: "Worked Solutions — Kusoma wana",
 };
 
-export default function SolutionGroupPage({
+export default async function SolutionGroupPage({
   params,
-}: {
-  params: { slug: string };
-}) {
-  const group = solutionGroups.find((g) => g.slug === params.slug);
+}: PageProps<"/solutions/[slug]">) {
+  const { slug } = await params;
+  const group = solutionGroups.find((g) => g.slug === slug);
   if (!group) notFound();
 
   return (
