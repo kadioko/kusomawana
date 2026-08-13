@@ -2,9 +2,27 @@
 
 import { useSyncExternalStore } from "react";
 
+type Listener = (key: string) => void;
+
+const listeners = new Set<Listener>();
+
+function emit(key: string) {
+  for (const listener of listeners) listener(key);
+}
+
 function subscribe(key: string, onChange: () => void) {
-  window.addEventListener("storage", onChange);
-  return () => window.removeEventListener("storage", onChange);
+  const wrapped: Listener = (changedKey) => {
+    if (changedKey === key) onChange();
+  };
+  listeners.add(wrapped);
+  const onStorage = (event: StorageEvent) => {
+    if (event.key === null || event.key === key) onChange();
+  };
+  window.addEventListener("storage", onStorage);
+  return () => {
+    listeners.delete(wrapped);
+    window.removeEventListener("storage", onStorage);
+  };
 }
 
 function getSnapshot(key: string): string | null {
@@ -37,4 +55,5 @@ export function setLocalStorageItem(key: string, value: string | null) {
   } catch {
     // storage unavailable — ignore
   }
+  emit(key);
 }
