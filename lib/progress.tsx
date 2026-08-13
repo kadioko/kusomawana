@@ -9,7 +9,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import type { ProgressMap, TopicProgress } from "@/lib/types";
+import type { CardSchedule, ProgressMap, TopicProgress } from "@/lib/types";
 import {
   useLocalStorageItem,
   setLocalStorageItem,
@@ -23,9 +23,37 @@ function emptyProgress(): TopicProgress {
     quizAttempts: 0,
     flashcardsMastered: [],
     flashcardsReview: [],
+    cardSchedule: {},
     notesOpened: false,
     lastQuizDate: null,
   };
+}
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+function scheduleAfter(cardId: string, known: boolean, existing: Record<string, CardSchedule>) {
+  const current = existing[cardId];
+  const now = Date.now();
+  let schedule: CardSchedule;
+  if (known) {
+    const ease = Math.min(2.8, (current?.ease ?? 2.5) + 0.1);
+    const intervalDays = Math.max(
+      1,
+      current ? Math.round(current.intervalDays * (current.ease ?? 2.5)) : 1,
+    );
+    schedule = {
+      ease,
+      intervalDays,
+      dueAt: new Date(now + intervalDays * DAY_MS).toISOString(),
+    };
+  } else {
+    schedule = {
+      ease: Math.max(1.3, (current?.ease ?? 2.5) - 0.3),
+      intervalDays: 0,
+      dueAt: new Date(now).toISOString(),
+    };
+  }
+  return { ...existing, [cardId]: schedule };
 }
 
 function parseProgress(raw: string | null): ProgressMap {
@@ -116,6 +144,7 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
           ...p,
           flashcardsMastered: [...mastered],
           flashcardsReview: [...review],
+          cardSchedule: scheduleAfter(cardId, known, p.cardSchedule),
         };
       });
     },

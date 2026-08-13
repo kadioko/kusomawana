@@ -24,3 +24,38 @@ body {
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
 }
+
+@media print {
+  header,
+  footer,
+  .no-print {
+    display: none !important;
+  }
+
+  body {
+    background: #ffffff !important;
+    color: #171717 !important;
+  }
+
+  main {
+    padding: 0 !important;
+  }
+
+  main > div {
+    max-width: none !important;
+    padding: 0 !important;
+  }
+
+  .dark\:bg-zinc-900 {
+    background: #ffffff !important;
+  }
+
+  .dark\:bg-zinc-950\/40 {
+    background: #fafafa !important;
+  }
+
+  .dark\:text-zinc-300,
+  .dark\:text-zinc-200 {
+    color: #171717 !important;
+  }
+}

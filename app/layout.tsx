@@ -37,8 +37,17 @@ function Nav() {
           <Link href="/" className="transition hover:text-indigo-600">
             Topics
           </Link>
-          <Link href="/" className="transition hover:text-indigo-600">
-            Progress
+          <Link href="/solutions" className="transition hover:text-indigo-600">
+            Solutions
+          </Link>
+          <Link href="/formulas" className="transition hover:text-indigo-600">
+            Formulas
+          </Link>
+          <Link href="/tools" className="transition hover:text-indigo-600">
+            Tools
+          </Link>
+          <Link href="/exam" className="transition hover:text-indigo-600">
+            Exam
           </Link>
         </nav>
       </div>

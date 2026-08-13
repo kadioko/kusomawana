@@ -71,7 +71,72 @@ export default function Home() {
           </Link>
         ))}
       </section>
+
+      <section className="mt-12">
+        <h2 className="mb-4 text-xl font-bold">
+          Power tools 🛠️
+        </h2>
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <ToolCard
+            href="/solutions"
+            emoji="🧮"
+            title="Worked solutions"
+            description="Your assignments and self-tests solved step by step."
+          />
+          <ToolCard
+            href="/formulas"
+            emoji="📋"
+            title="Formula sheets"
+            description="Every formula per chapter, printable."
+          />
+          <ToolCard
+            href="/tools"
+            emoji="🧰"
+            title="Calculators"
+            description="Check mean, binomial, normal, correlation by hand-computing live."
+          />
+          <ToolCard
+            href="/exam"
+            emoji="🏆"
+            title="Mock exam"
+            description="Timed, mixed-chapter paper scored at 40% to pass."
+          />
+          <ToolCard
+            href="/exam-pack"
+            emoji="📘"
+            title="Exam pack PDF"
+            description="The whole course in one printable document."
+          />
+        </div>
+      </section>
     </div>
     </StudyGate>
+  );
+}
+
+function ToolCard({
+  href,
+  emoji,
+  title,
+  description,
+}: {
+  href: string;
+  emoji: string;
+  title: string;
+  description: string;
+}) {
+  return (
+    <Link
+      href={href}
+      className="group flex items-start gap-4 rounded-2xl border border-zinc-200 bg-white p-5 transition hover:-translate-y-0.5 hover:border-indigo-300 hover:shadow-lg dark:border-zinc-800 dark:bg-zinc-900 dark:hover:border-indigo-700"
+    >
+      <span className="text-2xl">{emoji}</span>
+      <div>
+        <h3 className="font-semibold group-hover:text-indigo-600">{title}</h3>
+        <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
+          {description}
+        </p>
+      </div>
+    </Link>
   );
 }

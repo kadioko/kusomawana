@@ -47,8 +47,48 @@ export interface TopicProgress {
   quizAttempts: number;
   flashcardsMastered: string[];
   flashcardsReview: string[];
+  cardSchedule: Record<string, CardSchedule>;
   notesOpened: boolean;
   lastQuizDate: string | null;
 }
 
+export interface CardSchedule {
+  intervalDays: number;
+  ease: number;
+  dueAt: string;
+}
+
 export type ProgressMap = Record<string, TopicProgress>;
+
+export interface WorkedSolution {
+  id: string;
+  question: string;
+  answer: string;
+  steps: string[];
+}
+
+export interface SolutionGroup {
+  slug: string;
+  title: string;
+  source: string;
+  intro?: string;
+  solutions: WorkedSolution[];
+}
+
+export interface Formula {
+  name: string;
+  formula: string;
+  when?: string;
+}
+
+export interface FormulaSection {
+  name: string;
+  formulas: Formula[];
+}
+
+export interface FormulaSheet {
+  slug: string;
+  title: string;
+  emoji: string;
+  sections: FormulaSection[];
+}

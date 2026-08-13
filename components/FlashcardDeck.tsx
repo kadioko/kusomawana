@@ -12,7 +12,7 @@ interface FlashcardDeckProps {
 
 export default function FlashcardDeck({ slug, cards }: FlashcardDeckProps) {
   const { progress, recordFlashcard } = useProgress();
-  const [queue, setQueue] = useState<Flashcard[]>(() => shuffle(cards));
+  const [queue, setQueue] = useState<Flashcard[]>(() => orderCards(cards, progress[slug]?.cardSchedule ?? {}));
   const [current, setCurrent] = useState(0);
   const [flipped, setFlipped] = useState(false);
   const [seen, setSeen] = useState(0);
@@ -23,6 +23,11 @@ export default function FlashcardDeck({ slug, cards }: FlashcardDeckProps) {
   );
   const masteredCount = cards.filter((c) => mastered.includes(c.id)).length;
 
+  const dueCount = useMemo(() => {
+    const schedule = progress[slug]?.cardSchedule ?? {};
+    return cards.filter((c) => isDue(schedule[c.id])).length;
+  }, [cards, progress, slug]);
+
   const card = queue[current];
 
   function advance(known: boolean) {
@@ -32,13 +37,13 @@ export default function FlashcardDeck({ slug, cards }: FlashcardDeckProps) {
     if (current + 1 < queue.length) {
       setCurrent((c) => c + 1);
     } else if (queue.length > 1) {
-      setQueue((q) => shuffle(q));
+      setQueue((q) => orderCards(q, progress[slug]?.cardSchedule ?? {}));
       setCurrent(0);
     }
   }
 
   function restart() {
-    setQueue(shuffle(cards));
+    setQueue(orderCards(cards, progress[slug]?.cardSchedule ?? {}));
     setCurrent(0);
     setFlipped(false);
     setSeen(0);
@@ -52,6 +57,9 @@ export default function FlashcardDeck({ slug, cards }: FlashcardDeckProps) {
         </span>
         <span className="rounded-full bg-zinc-100 px-3 py-1 dark:bg-zinc-800">
           Mastered: {masteredCount}/{cards.length}
+        </span>
+        <span className="rounded-full bg-amber-100 px-3 py-1 dark:bg-amber-900/60">
+          Due now: {dueCount}
         </span>
       </div>
 
@@ -123,4 +131,27 @@ function shuffle<T>(array: T[]): T[] {
     [copy[i], copy[j]] = [copy[j], copy[i]];
   }
   return copy;
+}
+
+function isDue(schedule: { dueAt: string } | undefined): boolean {
+  return !schedule || new Date(schedule.dueAt).getTime() <= Date.now();
+}
+
+function orderCards(
+  cards: Flashcard[],
+  schedule: Record<string, { dueAt: string; intervalDays: number }>,
+): Flashcard[] {
+  const due = cards.filter((c) => isDue(schedule[c.id]));
+  const notDue = cards.filter((c) => !isDue(schedule[c.id]));
+  const dueSorted = shuffle(due).sort((a, b) => {
+    const ta = schedule[a.id]?.dueAt ?? "0";
+    const tb = schedule[b.id]?.dueAt ?? "0";
+    return ta.localeCompare(tb);
+  });
+  const notDueSorted = shuffle(notDue).sort((a, b) => {
+    const ia = schedule[a.id]?.intervalDays ?? 0;
+    const ib = schedule[b.id]?.intervalDays ?? 0;
+    return ia - ib;
+  });
+  return [...dueSorted, ...notDueSorted];
 }
