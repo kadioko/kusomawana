@@ -14,8 +14,7 @@ import {
   useLocalStorageItem,
   setLocalStorageItem,
 } from "@/lib/use-local-storage";
-
-const LEGACY_STORAGE_KEY = "kusoma-wana-progress";
+import { USER_KEY, progressStorageKey, useChosenThisVisit } from "@/lib/people";
 
 function emptyProgress(): TopicProgress {
   return {
@@ -76,41 +75,42 @@ interface ProgressContextValue {
   markNotesOpened: (slug: string) => void;
   recordFlashcard: (slug: string, cardId: string, known: boolean) => void;
   resetTopic: (slug: string) => void;
+  resetAll: () => void;
 }
 
 const ProgressContext = createContext<ProgressContextValue | null>(null);
 
 export function ProgressProvider({ children }: { children: ReactNode }) {
-  const user = useLocalStorageItem("kusoma-wana-user");
-  const storageKey = !user || user === "AJ"
-    ? LEGACY_STORAGE_KEY
-    : `${LEGACY_STORAGE_KEY}:${encodeURIComponent(user.toLocaleLowerCase())}`;
-  return (
-    <ScopedProgressProvider key={storageKey} storageKey={storageKey} user={user}>
-      {children}
-    </ScopedProgressProvider>
-  );
-}
-
-function ScopedProgressProvider({
-  children,
-  storageKey,
-  user,
-}: {
-  children: ReactNode;
-  storageKey: string;
-  user: string | null;
-}) {
+  const storedUser = useLocalStorageItem(USER_KEY);
+  const chosen = useChosenThisVisit();
+  const user = chosen ? storedUser : null;
+  const storageKey = progressStorageKey(user);
   const raw = useLocalStorageItem(storageKey);
-  const [progress, setProgress] = useState<ProgressMap>(() =>
-    parseProgress(raw),
-  );
-  const [lastRaw, setLastRaw] = useState<string | null>(raw);
 
-  if (raw !== lastRaw) {
-    setLastRaw(raw);
-    setProgress(parseProgress(raw));
+  // Progress is kept per person and reloaded when the person changes. This used to be a provider
+  // keyed by the storage key, which remounted the whole app on a change of person and so threw
+  // away state on the page still open (for example the Settings notice). Children stay mounted now.
+  const [scoped, setScoped] = useState(() => ({
+    storageKey,
+    lastRaw: raw,
+    progress: parseProgress(raw),
+  }));
+  let current = scoped;
+  if (scoped.storageKey !== storageKey) {
+    current = { storageKey, lastRaw: raw, progress: parseProgress(raw) };
+    setScoped(current);
+  } else if (raw !== scoped.lastRaw) {
+    current = { ...scoped, lastRaw: raw, progress: parseProgress(raw) };
+    setScoped(current);
   }
+  const progress = current.progress;
+
+  const setProgress = useCallback(
+    (updater: (prev: ProgressMap) => ProgressMap) => {
+      setScoped((prev) => ({ ...prev, progress: updater(prev.progress) }));
+    },
+    [],
+  );
 
   useEffect(() => {
     if (!user) return;
@@ -124,7 +124,7 @@ function ScopedProgressProvider({
         return { ...prev, [slug]: updater(current) };
       });
     },
-    [],
+    [setProgress],
   );
 
   const recordQuiz = useCallback(
@@ -176,8 +176,12 @@ function ScopedProgressProvider({
     (slug: string) => {
       setProgress((prev) => ({ ...prev, [slug]: emptyProgress() }));
     },
-    [],
+    [setProgress],
   );
+
+  const resetAll = useCallback(() => {
+    setProgress(() => ({}));
+  }, [setProgress]);
 
   const value = useMemo(
     () => ({
@@ -186,8 +190,9 @@ function ScopedProgressProvider({
       markNotesOpened,
       recordFlashcard,
       resetTopic,
+      resetAll,
     }),
-    [progress, recordQuiz, markNotesOpened, recordFlashcard, resetTopic],
+    [progress, recordQuiz, markNotesOpened, recordFlashcard, resetTopic, resetAll],
   );
 
   return (

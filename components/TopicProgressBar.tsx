@@ -15,9 +15,10 @@ export default function TopicProgressBar({
   const p = progress[slug];
 
   const quizPercent = p ? p.quizBestScore : 0;
-  const flashPercent = p
-    ? Math.round((p.flashcardsMastered.length / flashcardTotal) * 100)
-    : 0;
+  const flashPercent =
+    p && flashcardTotal > 0
+      ? Math.round((p.flashcardsMastered.length / flashcardTotal) * 100)
+      : 0;
 
   return (
     <div className="mt-4 space-y-2">

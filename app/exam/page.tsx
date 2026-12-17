@@ -15,8 +15,8 @@ export default function ExamPage() {
           Simulate the real paper 🏆
         </h1>
         <p className="mx-auto mt-3 max-w-xl text-zinc-600 dark:text-zinc-400">
-          Questions pulled from all six chapters, timed, marked, and scored
-          against the 40% pass mark. No pressure — it&apos;s practice.
+          Questions pulled from every topic in your study space, timed, marked,
+          and scored against the 40% pass mark. No pressure — it&apos;s practice.
         </p>
       </header>
       <MockExam />

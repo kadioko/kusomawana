@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { getTopics } from "@/content";
+import EmptyState from "@/components/EmptyState";
+import { useWorkspace } from "@/lib/workspace";
+import type { Topic } from "@/lib/types";
 import MathText from "./MathText";
 
 const QUESTIONS_PER_TOPIC = 2;
@@ -21,9 +23,9 @@ interface ExamState {
   answers: (number | null)[];
 }
 
-function buildExam(): ExamState {
+function buildExam(topics: Topic[]): ExamState {
   const questions: ExamQuestion[] = [];
-  for (const topic of getTopics()) {
+  for (const topic of topics) {
     const pool = [...topic.quiz.questions];
     shuffle(pool);
     const chosen = pool.slice(0, QUESTIONS_PER_TOPIC);
@@ -54,6 +56,7 @@ function shuffle<T>(array: T[]): T[] {
 }
 
 export default function MockExam() {
+  const { topics } = useWorkspace();
   const [exam, setExam] = useState<ExamState | null>(null);
   const [current, setCurrent] = useState(0);
   const [secondsLeft, setSecondsLeft] = useState(EXAM_MINUTES * 60);
@@ -99,7 +102,7 @@ export default function MockExam() {
   }, [exam]);
 
   function start() {
-    setExam(buildExam());
+    setExam(buildExam(topics));
     setCurrent(0);
     setSecondsLeft(EXAM_MINUTES * 60);
     setSubmitted(false);
@@ -117,6 +120,16 @@ export default function MockExam() {
   const secs = String(secondsLeft % 60).padStart(2, "0");
   const timeLow = secondsLeft <= 60;
   const passed = score ? score.percent >= 40 : false;
+
+  if (topics.length === 0 && !exam) {
+    return (
+      <EmptyState
+        title="No topics for the exam yet"
+        message="The mock exam draws its questions from your topics. Add a topic in Settings first."
+        action={{ href: "/settings", label: "Open Settings" }}
+      />
+    );
+  }
 
   if (!exam) {
     return (
