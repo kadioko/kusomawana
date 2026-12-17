@@ -28,6 +28,7 @@ export default function StudyGate({ children }: StudyGateProps) {
   const peopleRaw = useLocalStorageItem(PEOPLE_KEY);
   const [query, setQuery] = useState("");
   const [newName, setNewName] = useState("");
+  const [hasChosenPerson, setHasChosenPerson] = useState(false);
   const people = readPeople(peopleRaw);
   const filteredPeople = people.filter((person) =>
     person.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()),
@@ -35,10 +36,12 @@ export default function StudyGate({ children }: StudyGateProps) {
 
   function selectPerson(name: string) {
     setLocalStorageItem(USER_KEY, name);
+    setHasChosenPerson(true);
   }
 
   function showPeople() {
     setLocalStorageItem(USER_KEY, null);
+    setHasChosenPerson(false);
   }
 
   function addPerson(event: React.FormEvent<HTMLFormElement>) {
@@ -52,13 +55,13 @@ export default function StudyGate({ children }: StudyGateProps) {
     selectPerson(existing ?? name);
   }
 
-  if (user) {
+  if (user && hasChosenPerson) {
     return (
       <>
         <div className="border-b border-indigo-100 bg-indigo-50/80 dark:border-indigo-950 dark:bg-indigo-950/30">
           <div className="mx-auto flex max-w-4xl items-center justify-between gap-3 px-4 py-2 text-sm">
             <span className="text-zinc-600 dark:text-zinc-300">Studying as <strong className="text-indigo-700 dark:text-indigo-300">{user}</strong></span>
-            <button onClick={showPeople} className="font-semibold text-indigo-700 hover:underline dark:text-indigo-300">Switch person</button>
+            <button onClick={showPeople} className="font-semibold text-indigo-700 hover:underline dark:text-indigo-300">People home / switch person</button>
           </div>
         </div>
         {children}
