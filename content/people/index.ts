@@ -1,5 +1,8 @@
 import type { Topic } from "@/lib/types";
 import { jenniferStart, jenniferMore } from "./jennifer-foundations";
+import { jenniferOop } from "./jennifer-oop";
+import { jenniferPythonBasics } from "./jennifer-python-basics";
+import { jenniferPythonData } from "./jennifer-python-data";
 import { jenniferSystems } from "./jennifer-systems";
 import { jenniferTopics } from "./jennifer";
 import { joshuaAdvanced } from "./joshua-advanced";
@@ -14,7 +17,18 @@ import { joshuaTopics } from "./joshua";
  */
 const topicsByPerson = new Map<string, Topic[]>([
   ["joshua", [...joshuaStart, ...joshuaTopics, ...joshuaPractice, ...joshuaAdvanced]],
-  ["jennifer", [jenniferStart, ...jenniferTopics, ...jenniferMore, ...jenniferSystems]],
+  [
+    "jennifer",
+    [
+      jenniferStart,
+      ...jenniferPythonBasics,
+      ...jenniferPythonData,
+      ...jenniferOop,
+      ...jenniferTopics,
+      ...jenniferMore,
+      ...jenniferSystems,
+    ],
+  ],
 ]);
 
 export function getPersonTopics(name: string | null): Topic[] {
