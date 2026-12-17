@@ -1,11 +1,12 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import SettingsLink from "@/components/SettingsLink";
 import {
   PEOPLE_KEY,
   USER_KEY,
+  addLaterDefaults,
   choosePerson,
   leaveStudy,
   readPeople,
@@ -23,6 +24,10 @@ export default function StudyGate({ children }: StudyGateProps) {
   const peopleRaw = useLocalStorageItem(PEOPLE_KEY);
   const chosen = useChosenThisVisit();
   const [query, setQuery] = useState("");
+
+  useEffect(() => {
+    addLaterDefaults();
+  }, []);
 
   // Settings is open to everyone, so the first person can be added there before anyone is chosen.
   if (pathname === "/settings") return <>{children}</>;

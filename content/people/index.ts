@@ -9,6 +9,8 @@ import { joshuaAdvanced } from "./joshua-advanced";
 import { joshuaPractice } from "./joshua-practice";
 import { joshuaStart } from "./joshua-start";
 import { joshuaTopics } from "./joshua";
+import { graceAdvancedOne } from "./grace-paper-1";
+import { graceAdvancedTwo } from "./grace-paper-2";
 
 /**
  * Built-in topics for people other than the owner. The owner's OIT 113 topics live in content/index.ts.
@@ -29,6 +31,7 @@ const topicsByPerson = new Map<string, Topic[]>([
       ...jenniferSystems,
     ],
   ],
+  ["grace", [...graceAdvancedOne, ...graceAdvancedTwo]],
 ]);
 
 export function getPersonTopics(name: string | null): Topic[] {

@@ -8,7 +8,12 @@ export const OWNER = "AJ";
 
 export const USER_KEY = "kusoma-wana-user";
 export const PEOPLE_KEY = "kusoma-wana-people";
-export const DEFAULT_PEOPLE = [OWNER, "Joshua", "Jennifer"];
+export const DEFAULT_PEOPLE = [OWNER, "Joshua", "Jennifer", "Grace"];
+/** Defaults added after some devices had already saved their own list. */
+const LATER_DEFAULTS = ["Grace"];
+/** Marks that a device has had LATER_DEFAULTS added to its saved list. */
+export const PEOPLE_VERSION_KEY = "kusoma-wana-people-version";
+const PEOPLE_VERSION = "2";
 const TOPICS_KEY_PREFIX = "kusoma-wana-topics";
 const PROGRESS_KEY_PREFIX = "kusoma-wana-progress";
 
@@ -23,6 +28,36 @@ export function readPeople(raw: string | null): string[] {
   } catch {
     return DEFAULT_PEOPLE;
   }
+}
+
+/**
+ * Runs once per device. A device that saved its people list before Grace became a default would never
+ * see her, so she is appended to that list. Only the later defaults are added, so a person removed in
+ * Settings stays removed.
+ */
+export function addLaterDefaults() {
+  let raw: string | null;
+  try {
+    if (window.localStorage.getItem(PEOPLE_VERSION_KEY) === PEOPLE_VERSION) return;
+    raw = window.localStorage.getItem(PEOPLE_KEY);
+  } catch {
+    return;
+  }
+  if (raw) {
+    try {
+      const values: unknown = JSON.parse(raw);
+      if (Array.isArray(values)) {
+        const names = values.filter((v): v is string => typeof v === "string");
+        const missing = LATER_DEFAULTS.filter(
+          (name) => !names.some((n) => n.toLocaleLowerCase() === name.toLocaleLowerCase()),
+        );
+        if (missing.length > 0) setLocalStorageItem(PEOPLE_KEY, JSON.stringify([...names, ...missing]));
+      }
+    } catch {
+      // A damaged list is left alone. readPeople already falls back to the defaults.
+    }
+  }
+  setLocalStorageItem(PEOPLE_VERSION_KEY, PEOPLE_VERSION);
 }
 
 export function normalizeName(raw: string): string {
