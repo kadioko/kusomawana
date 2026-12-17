@@ -2,7 +2,6 @@ import Link from "next/link";
 import { getTopics } from "@/content";
 import TopicProgressBar from "@/components/TopicProgressBar";
 import OverallProgress from "@/components/OverallProgress";
-import StudyGate from "@/components/StudyGate";
 
 const difficultyStyles: Record<string, string> = {
   intro: "bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300",
@@ -21,11 +20,10 @@ export default function Home() {
   const topics = getTopics();
 
   return (
-    <StudyGate>
     <div className="mx-auto max-w-4xl px-4 py-10">
       <section className="mb-10 text-center">
         <p className="text-sm font-semibold uppercase tracking-widest text-indigo-600">
-          OIT 113 &middot; Probability & Statistics &middot; made for AJ
+          OIT 113 &middot; Probability & Statistics
         </p>
         <h1 className="mt-2 text-4xl font-bold tracking-tight">
           Shika panga tu. Let&apos;s pass this paper. 📚
@@ -110,7 +108,6 @@ export default function Home() {
         </div>
       </section>
     </div>
-    </StudyGate>
   );
 }
 

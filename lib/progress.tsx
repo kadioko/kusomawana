@@ -15,7 +15,7 @@ import {
   setLocalStorageItem,
 } from "@/lib/use-local-storage";
 
-const STORAGE_KEY = "kusoma-wana-progress";
+const LEGACY_STORAGE_KEY = "kusoma-wana-progress";
 
 function emptyProgress(): TopicProgress {
   return {
@@ -81,7 +81,27 @@ interface ProgressContextValue {
 const ProgressContext = createContext<ProgressContextValue | null>(null);
 
 export function ProgressProvider({ children }: { children: ReactNode }) {
-  const raw = useLocalStorageItem(STORAGE_KEY);
+  const user = useLocalStorageItem("kusoma-wana-user");
+  const storageKey = !user || user === "AJ"
+    ? LEGACY_STORAGE_KEY
+    : `${LEGACY_STORAGE_KEY}:${encodeURIComponent(user.toLocaleLowerCase())}`;
+  return (
+    <ScopedProgressProvider key={storageKey} storageKey={storageKey} user={user}>
+      {children}
+    </ScopedProgressProvider>
+  );
+}
+
+function ScopedProgressProvider({
+  children,
+  storageKey,
+  user,
+}: {
+  children: ReactNode;
+  storageKey: string;
+  user: string | null;
+}) {
+  const raw = useLocalStorageItem(storageKey);
   const [progress, setProgress] = useState<ProgressMap>(() =>
     parseProgress(raw),
   );
@@ -93,8 +113,9 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
   }
 
   useEffect(() => {
-    setLocalStorageItem(STORAGE_KEY, JSON.stringify(progress));
-  }, [progress]);
+    if (!user) return;
+    setLocalStorageItem(storageKey, JSON.stringify(progress));
+  }, [progress, storageKey, user]);
 
   const updateTopic = useCallback(
     (slug: string, updater: (p: TopicProgress) => TopicProgress) => {

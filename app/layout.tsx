@@ -4,6 +4,7 @@ import Link from "next/link";
 import "katex/dist/katex.min.css";
 import "./globals.css";
 import { ProgressProvider } from "@/lib/progress";
+import StudyGate from "@/components/StudyGate";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -16,9 +17,9 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Kusoma wana — OIT 113 study hub for AJ",
+  title: "Kusoma wana — OIT 113 study hub",
   description:
-    "Notes, quizzes and flashcards to help AJ pass Probability & Statistics (OIT 113).",
+    "Notes, quizzes and flashcards for Probability & Statistics (OIT 113), with separate study spaces for everyone.",
 };
 
 function Nav() {
@@ -63,14 +64,17 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="flex min-h-full flex-col bg-zinc-50 dark:bg-zinc-950">
         <ProgressProvider>
+          <StudyGate>
           <Nav />
           <main className="flex-1">{children}</main>
           <footer className="border-t border-zinc-200 py-6 text-center text-sm text-zinc-500 dark:border-zinc-800">
-            Kusoma wana &middot; made for AJ &middot; shika panga tu, pass hiyo
-            paper 💪
+            Kusoma wana &middot; study together, grow together.
           </footer>
+          </StudyGate>
         </ProgressProvider>
       </body>
     </html>
   );
 }
+
+
