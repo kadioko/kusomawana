@@ -8,6 +8,7 @@ import {
   type ReactNode,
 } from "react";
 import { getTopics } from "@/content";
+import { getPersonTopics } from "@/content/people";
 import { formulaSheets as builtInFormulaSheets } from "@/content/formulas";
 import { solutionGroups as builtInSolutionGroups } from "@/content/solutions";
 import { OWNER, USER_KEY, topicsStorageKey, useChosenThisVisit } from "@/lib/people";
@@ -18,7 +19,8 @@ import { setLocalStorageItem, useLocalStorageItem } from "@/lib/use-local-storag
 /**
  * The study space of the person who is signed in.
  *
- * - The owner (AJ) also gets the built-in OIT 113 topics, solutions and formula sheets.
+ * - The owner (AJ) gets the built-in OIT 113 topics, solutions and formula sheets.
+ * - Joshua and Jennifer get their built-in topics (content/people).
  * - Everyone else starts blank and adds their own topics in Settings. Those topics are
  *   saved on this device under that person's name.
  */
@@ -72,7 +74,10 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
   const customTopics = useMemo(() => (user ? parseStoredTopics(raw) : []), [user, raw]);
 
   const isOwner = user === OWNER;
-  const builtInTopics = useMemo(() => (isOwner ? getTopics() : []), [isOwner]);
+  const builtInTopics = useMemo(
+    () => (isOwner ? getTopics() : getPersonTopics(user)),
+    [isOwner, user],
+  );
   const topics = useMemo(
     () => (user ? [...builtInTopics, ...customTopics] : []),
     [user, builtInTopics, customTopics],

@@ -22,6 +22,10 @@ type Notice = { kind: "ok" | "error"; text: string } | null;
 const card = "rounded-2xl border border-zinc-200 bg-white p-6 dark:border-zinc-800 dark:bg-zinc-900";
 const removeButton =
   "shrink-0 rounded-lg border border-rose-200 bg-white px-3 py-1.5 text-sm font-semibold text-rose-600 transition hover:bg-rose-50 dark:border-rose-900 dark:bg-zinc-900 dark:text-rose-400";
+const confirmButton =
+  "shrink-0 rounded-lg bg-rose-600 px-3 py-1.5 text-sm font-semibold text-white transition hover:bg-rose-700";
+const cancelButton =
+  "shrink-0 rounded-lg border border-zinc-300 bg-white px-3 py-1.5 text-sm font-semibold text-zinc-700 transition hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800";
 const primaryButton =
   "rounded-xl bg-indigo-600 px-5 py-2.5 font-semibold text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50";
 const ghostButton =
@@ -47,6 +51,8 @@ export default function SettingsPage() {
   const [topicJson, setTopicJson] = useState("");
   const [topicNotice, setTopicNotice] = useState<Notice>(null);
   const [progressNotice, setProgressNotice] = useState<Notice>(null);
+  // The person whose Remove button has been clicked once and is waiting for "Are you sure?".
+  const [pendingRemoval, setPendingRemoval] = useState<string | null>(null);
 
   function openPerson(name: string) {
     choosePerson(name);
@@ -71,7 +77,7 @@ export default function SettingsPage() {
 
   function removePerson(name: string) {
     if (name === OWNER) return;
-    if (!window.confirm(`Remove ${name}? Their topics and progress on this device will be deleted. This cannot be undone.`)) return;
+    setPendingRemoval(null);
     setLocalStorageItem(PEOPLE_KEY, JSON.stringify(people.filter((p) => p !== name)));
     setLocalStorageItem(topicsStorageKey(name), null);
     setLocalStorageItem(progressStorageKey(name), null);
@@ -143,17 +149,32 @@ export default function SettingsPage() {
                     {name === OWNER && <span className="ml-2 rounded-full bg-zinc-100 px-2 py-0.5 text-xs font-medium text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">Owner · OIT 113 content</span>}
                   </p>
                   {active && <p className="text-xs font-semibold text-emerald-600 dark:text-emerald-400">Studying now</p>}
+                  {pendingRemoval === name && (
+                    <p className="mt-1 text-xs text-rose-600 dark:text-rose-400">
+                      This deletes {name}&apos;s topics and progress on this device. This cannot be undone.
+                    </p>
+                  )}
                 </div>
                 {!active && (
                   <button onClick={() => openPerson(name)} className={ghostButton}>
                     Open
                   </button>
                 )}
-                {name !== OWNER && (
-                  <button onClick={() => removePerson(name)} className={removeButton}>
-                    Remove
-                  </button>
-                )}
+                {name !== OWNER &&
+                  (pendingRemoval === name ? (
+                    <div className="flex shrink-0 gap-2">
+                      <button onClick={() => removePerson(name)} className={confirmButton}>
+                        Are you sure?
+                      </button>
+                      <button onClick={() => setPendingRemoval(null)} className={cancelButton}>
+                        Cancel
+                      </button>
+                    </div>
+                  ) : (
+                    <button onClick={() => setPendingRemoval(name)} className={removeButton}>
+                      Remove
+                    </button>
+                  ))}
               </li>
             );
           })}
@@ -186,9 +207,9 @@ export default function SettingsPage() {
               </Link>
             </div>
 
-            {isOwner && builtInTopics.length > 0 && (
+            {builtInTopics.length > 0 && (
               <div className="mt-4 rounded-xl bg-zinc-50 p-4 text-sm dark:bg-zinc-950/40">
-                <p className="font-semibold">Built-in course topics (OIT 113)</p>
+                <p className="font-semibold">{isOwner ? "Built-in course topics (OIT 113)" : "Built-in topics"}</p>
                 <p className="mt-1 text-zinc-600 dark:text-zinc-400">
                   {builtInTopics.map((t) => `${t.emoji} ${t.title}`).join(" · ")}
                 </p>
