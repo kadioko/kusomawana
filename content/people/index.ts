@@ -1,14 +1,20 @@
 import type { Topic } from "@/lib/types";
+import { jenniferStart, jenniferMore } from "./jennifer-foundations";
+import { jenniferSystems } from "./jennifer-systems";
 import { jenniferTopics } from "./jennifer";
+import { joshuaAdvanced } from "./joshua-advanced";
+import { joshuaPractice } from "./joshua-practice";
+import { joshuaStart } from "./joshua-start";
 import { joshuaTopics } from "./joshua";
 
 /**
  * Built-in topics for people other than the owner. The owner's OIT 113 topics live in content/index.ts.
+ * Each list runs from "start here" through to the harder topics.
  * Keys are lower-case names, so "Joshua" and "joshua" match.
  */
 const topicsByPerson = new Map<string, Topic[]>([
-  ["joshua", joshuaTopics],
-  ["jennifer", jenniferTopics],
+  ["joshua", [...joshuaStart, ...joshuaTopics, ...joshuaPractice, ...joshuaAdvanced]],
+  ["jennifer", [jenniferStart, ...jenniferTopics, ...jenniferMore, ...jenniferSystems]],
 ]);
 
 export function getPersonTopics(name: string | null): Topic[] {
