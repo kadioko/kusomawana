@@ -11,7 +11,7 @@ export default function Nav() {
 
   return (
     <header className="sticky top-0 z-10 border-b border-zinc-200 bg-white/80 backdrop-blur dark:border-zinc-800 dark:bg-zinc-950/80">
-      <div className="mx-auto flex max-w-4xl items-center justify-between px-4 py-3">
+      <div className="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3">
         <Link href="/" className="flex items-center gap-2 font-bold">
           <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-600 text-white">
             📚
@@ -20,7 +20,7 @@ export default function Nav() {
             Kusoma <span className="text-indigo-600">wana</span>
           </span>
         </Link>
-        <nav className="flex items-center gap-3 text-sm text-zinc-600 sm:gap-4 dark:text-zinc-400">
+        <nav className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-zinc-600 sm:gap-x-4 dark:text-zinc-400">
           <Link href="/" className={linkClass}>
             Topics
           </Link>
@@ -32,6 +32,11 @@ export default function Nav() {
           {formulaSheets.length > 0 && (
             <Link href="/formulas" className={linkClass}>
               Formulas
+            </Link>
+          )}
+          {topics.length > 0 && (
+            <Link href="/practice" className={linkClass}>
+              Practice
             </Link>
           )}
           <Link href="/tools" className={linkClass}>

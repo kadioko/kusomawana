@@ -19,7 +19,7 @@ import { setLocalStorageItem, useLocalStorageItem } from "@/lib/use-local-storag
 /**
  * The study space of the person who is signed in.
  *
- * - The owner (AJ) gets the built-in OIT 113 topics, solutions and formula sheets.
+ * - The owner (Kadioko) gets the built-in OIT 113 topics, solutions and formula sheets.
  * - Joshua and Jennifer get their built-in topics (content/people).
  * - Everyone else starts blank and adds their own topics in Settings. Those topics are
  *   saved on this device under that person's name.

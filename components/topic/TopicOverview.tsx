@@ -32,6 +32,13 @@ export default function TopicOverview({ slug }: { slug: string }) {
       description: `${topic.quiz.questions.length} exam-style questions to prove you know it.`,
       color: "hover:border-rose-300 hover:bg-rose-50 dark:hover:bg-rose-950/40",
     },
+    {
+      href: `/topic/${slug}/practice`,
+      emoji: "✍️",
+      title: "Written practice",
+      description: "Write your working first, then check the model answer.",
+      color: "hover:border-amber-300 hover:bg-amber-50 dark:hover:bg-amber-950/40",
+    },
   ];
 
   return (
@@ -60,7 +67,7 @@ export default function TopicOverview({ slug }: { slug: string }) {
         />
       </div>
 
-      <div className="mt-10 grid gap-5 sm:grid-cols-3">
+      <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
         {cards.map((card) => (
           <Link
             key={card.title}

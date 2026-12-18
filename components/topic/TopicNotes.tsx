@@ -62,6 +62,28 @@ export default function TopicNotes({ slug }: { slug: string }) {
         ))}
       </div>
 
+      {topic.glossary && topic.glossary.length > 0 && (
+        <section className="mt-10 rounded-2xl border border-zinc-200 bg-white p-6 dark:border-zinc-800 dark:bg-zinc-900">
+          <h2 className="mb-4 text-xl font-semibold">Key words</h2>
+          <table className="w-full text-left text-[15px]">
+            <thead className="text-xs uppercase tracking-wider text-zinc-500">
+              <tr>
+                <th className="pb-2 font-semibold">English</th>
+                <th className="pb-2 font-semibold">Kiswahili</th>
+              </tr>
+            </thead>
+            <tbody>
+              {topic.glossary.map((entry) => (
+                <tr key={entry.term} className="border-t border-zinc-100 dark:border-zinc-800">
+                  <td className="py-2 pr-4 font-medium">{entry.term}</td>
+                  <td className="py-2 text-zinc-700 dark:text-zinc-300">{entry.sw}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </section>
+      )}
+
       <div className="mt-10 flex justify-between border-t border-zinc-200 pt-6 dark:border-zinc-800">
         <Link
           href={`/topic/${slug}/flashcards`}

@@ -3,6 +3,10 @@ import BinomialCalculator from "@/components/calc/BinomialCalculator";
 import PoissonCalculator from "@/components/calc/PoissonCalculator";
 import NormalCalculator from "@/components/calc/NormalCalculator";
 import RegressionCalculator from "@/components/calc/RegressionCalculator";
+import SavingsGoalCalculator from "@/components/calc/SavingsGoalCalculator";
+import LoanCalculator from "@/components/calc/LoanCalculator";
+import BreakEvenCalculator from "@/components/calc/BreakEvenCalculator";
+import LedgerChecker from "@/components/calc/LedgerChecker";
 
 export const metadata = {
   title: "Calculators — Kusoma wana",
@@ -24,13 +28,32 @@ export default function ToolsPage() {
         </p>
       </header>
 
-      <div className="space-y-6">
+      <section className="space-y-6">
+        <h2 className="text-sm font-semibold uppercase tracking-widest text-zinc-500">
+          Money
+        </h2>
+        <SavingsGoalCalculator />
+        <LoanCalculator />
+        <BreakEvenCalculator />
+      </section>
+
+      <section className="mt-12 space-y-6">
+        <h2 className="text-sm font-semibold uppercase tracking-widest text-zinc-500">
+          Accounts
+        </h2>
+        <LedgerChecker />
+      </section>
+
+      <section className="mt-12 space-y-6">
+        <h2 className="text-sm font-semibold uppercase tracking-widest text-zinc-500">
+          Statistics
+        </h2>
         <StatsCalculator />
         <BinomialCalculator />
         <PoissonCalculator />
         <NormalCalculator />
         <RegressionCalculator />
-      </div>
+      </section>
     </div>
   );
 }

@@ -31,6 +31,12 @@ export interface Flashcard {
   back: string;
 }
 
+/** A key word with its Swahili equivalent, shown on the notes page. */
+export interface GlossaryTerm {
+  term: string;
+  sw: string;
+}
+
 export interface Topic {
   slug: string;
   title: string;
@@ -40,6 +46,7 @@ export interface Topic {
   note: Note;
   quiz: Quiz;
   flashcards: Flashcard[];
+  glossary?: GlossaryTerm[];
 }
 
 export interface TopicProgress {
@@ -50,6 +57,8 @@ export interface TopicProgress {
   cardSchedule: Record<string, CardSchedule>;
   notesOpened: boolean;
   lastQuizDate: string | null;
+  /** Ids of quiz questions answered wrongly and not yet got right, for the review queue. */
+  quizMissed: string[];
 }
 
 export interface CardSchedule {

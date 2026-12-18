@@ -25,6 +25,7 @@ function emptyProgress(): TopicProgress {
     cardSchedule: {},
     notesOpened: false,
     lastQuizDate: null,
+    quizMissed: [],
   };
 }
 
@@ -72,6 +73,8 @@ function parseProgress(raw: string | null): ProgressMap {
 interface ProgressContextValue {
   progress: ProgressMap;
   recordQuiz: (slug: string, score: number, total: number) => void;
+  /** Records one answer. A wrong answer joins the review queue; a right one leaves it. */
+  recordAnswer: (slug: string, questionId: string, correct: boolean) => void;
   markNotesOpened: (slug: string) => void;
   recordFlashcard: (slug: string, cardId: string, known: boolean) => void;
   resetTopic: (slug: string) => void;
@@ -142,6 +145,18 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
     [updateTopic],
   );
 
+  const recordAnswer = useCallback(
+    (slug: string, questionId: string, correct: boolean) => {
+      updateTopic(slug, (p) => {
+        const missed = new Set(p.quizMissed ?? []);
+        if (correct) missed.delete(questionId);
+        else missed.add(questionId);
+        return { ...p, quizMissed: [...missed] };
+      });
+    },
+    [updateTopic],
+  );
+
   const markNotesOpened = useCallback(
     (slug: string) => {
       updateTopic(slug, (p) => ({ ...p, notesOpened: true }));
@@ -187,12 +202,13 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
     () => ({
       progress,
       recordQuiz,
+      recordAnswer,
       markNotesOpened,
       recordFlashcard,
       resetTopic,
       resetAll,
     }),
-    [progress, recordQuiz, markNotesOpened, recordFlashcard, resetTopic, resetAll],
+    [progress, recordQuiz, recordAnswer, markNotesOpened, recordFlashcard, resetTopic, resetAll],
   );
 
   return (

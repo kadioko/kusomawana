@@ -15,6 +15,15 @@ import { graceWorked } from "./grace-worked";
 import { jenniferWorked } from "./jennifer-worked";
 import { joshuaWorked } from "./joshua-worked";
 import { kadiokoLife } from "./kadioko-life";
+import { kadiokoMobileMoney } from "./kadioko-mobile-money";
+import { kadiokoGlossary } from "./kadioko-glossary";
+import { jenniferPredict } from "./jennifer-predict";
+
+/** Adds each Kadioko topic's key words, where a glossary exists for it. */
+const kadiokoTopics: Topic[] = [...kadiokoLife, ...kadiokoMobileMoney].map((topic) => ({
+  ...topic,
+  glossary: kadiokoGlossary[topic.slug] ?? topic.glossary,
+}));
 
 /**
  * Built-in topics for each person. The owner's OIT 113 topics live in content/index.ts and are shown with theirs.
@@ -22,7 +31,7 @@ import { kadiokoLife } from "./kadioko-life";
  * Keys are lower-case names, so "Joshua" and "joshua" match.
  */
 const topicsByPerson = new Map<string, Topic[]>([
-  ["kadioko", kadiokoLife],
+  ["kadioko", kadiokoTopics],
   ["joshua", [...joshuaStart, ...joshuaTopics, ...joshuaPractice, ...joshuaAdvanced, ...joshuaWorked]],
   [
     "jennifer",
@@ -34,6 +43,7 @@ const topicsByPerson = new Map<string, Topic[]>([
       ...jenniferTopics,
       ...jenniferMore,
       ...jenniferSystems,
+      ...jenniferPredict,
       ...jenniferWorked,
     ],
   ],

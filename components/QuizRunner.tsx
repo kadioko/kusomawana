@@ -13,7 +13,7 @@ interface QuizRunnerProps {
 type Phase = "answering" | "revealed" | "finished";
 
 export default function QuizRunner({ slug, quiz }: QuizRunnerProps) {
-  const { recordQuiz } = useProgress();
+  const { recordQuiz, recordAnswer } = useProgress();
   const [index, setIndex] = useState(0);
   const [selected, setSelected] = useState<number | null>(null);
   const [phase, setPhase] = useState<Phase>("answering");
@@ -26,6 +26,7 @@ export default function QuizRunner({ slug, quiz }: QuizRunnerProps) {
   function submit() {
     if (selected === null) return;
     if (isCorrect) setScore((s) => s + 1);
+    recordAnswer(slug, question.id, isCorrect);
     setPhase("revealed");
   }
 
@@ -52,7 +53,7 @@ export default function QuizRunner({ slug, quiz }: QuizRunnerProps) {
     const percent = Math.round((score / total) * 100);
     const message =
       percent >= 80
-        ? "Top form! AJ is cooking."
+        ? "Top form! You are ready for this one."
         : percent >= 60
           ? "Solid — a bit more practice."
           : "Keep pushing, review the notes and try again.";
