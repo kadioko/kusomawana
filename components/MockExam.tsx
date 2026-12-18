@@ -6,7 +6,7 @@ import { useWorkspace } from "@/lib/workspace";
 import type { Topic } from "@/lib/types";
 import MathText from "./MathText";
 
-const QUESTIONS_PER_TOPIC = 2;
+const EXAM_QUESTIONS = 10;
 const EXAM_MINUTES = 15;
 
 interface ExamQuestion {
@@ -24,24 +24,33 @@ interface ExamState {
 }
 
 function buildExam(topics: Topic[]): ExamState {
-  const questions: ExamQuestion[] = [];
-  for (const topic of topics) {
-    const pool = [...topic.quiz.questions];
-    shuffle(pool);
-    const chosen = pool.slice(0, QUESTIONS_PER_TOPIC);
-    for (const q of chosen) {
-      const options = shuffle([...q.options]);
-      const correctIndex = options.indexOf(q.options[q.correctIndex]);
-      questions.push({
-        id: q.id,
-        chapter: topic.title,
-        prompt: q.prompt,
-        options,
-        correctIndex,
-        explanation: q.explanation,
-      });
+  // Take one question from each chapter in turn until the exam holds EXAM_QUESTIONS,
+  // so the chapters that get picked are random and every chapter has an equal chance.
+  const pools = shuffle(topics).map((topic) => ({
+    topic,
+    questions: shuffle([...topic.quiz.questions]),
+  }));
+  const chosen: { chapter: string; q: Topic["quiz"]["questions"][number] }[] = [];
+  for (let round = 0; chosen.length < EXAM_QUESTIONS; round++) {
+    const ready = pools.filter((p) => round < p.questions.length);
+    if (ready.length === 0) break;
+    for (const p of ready) {
+      if (chosen.length >= EXAM_QUESTIONS) break;
+      chosen.push({ chapter: p.topic.title, q: p.questions[round] });
     }
   }
+  const questions: ExamQuestion[] = chosen.map(({ chapter, q }) => {
+    const options = shuffle([...q.options]);
+    const correctIndex = options.indexOf(q.options[q.correctIndex]);
+    return {
+      id: q.id,
+      chapter,
+      prompt: q.prompt,
+      options,
+      correctIndex,
+      explanation: q.explanation,
+    };
+  });
   shuffle(questions);
   return { questions, answers: questions.map(() => null) };
 }
@@ -120,6 +129,10 @@ export default function MockExam() {
   const secs = String(secondsLeft % 60).padStart(2, "0");
   const timeLow = secondsLeft <= 60;
   const passed = score ? score.percent >= 40 : false;
+  const availableCount = Math.min(
+    EXAM_QUESTIONS,
+    topics.reduce((n, t) => n + t.quiz.questions.length, 0),
+  );
 
   if (topics.length === 0 && !exam) {
     return (
@@ -137,7 +150,7 @@ export default function MockExam() {
         <p className="text-4xl">⏱️</p>
         <h2 className="mt-3 text-2xl font-bold">Mock exam</h2>
         <p className="mt-2 text-zinc-600 dark:text-zinc-400">
-          {total} questions — {QUESTIONS_PER_TOPIC} from each chapter — in {EXAM_MINUTES} minutes.
+          {availableCount} questions, drawn from across your chapters, in {EXAM_MINUTES} minutes.
           Score 40% or more to pass, just like the real thing. Answers are marked as you go;
           you can change them until you submit.
         </p>
