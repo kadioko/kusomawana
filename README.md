@@ -1,10 +1,10 @@
 # Kusoma wana 📚
 
-Study hub for **OIT 113: Probability & Statistics** (Open University of Tanzania), built for AJ to help him pass his paper.
+Study hub for **OIT 113: Probability & Statistics** (Open University of Tanzania), and for the other people studying with it. Kadioko is the owner of the built-in OIT 113 content.
 
 ## Features
 
-- **AJ name gate** — on first load AJ sees his name and clicks it to enter
+- **People** — on first load, pick your name. Each person has their own study space, progress and topics. Settings manages the list.
 - **Notes** — full chapter notes rendered with KaTeX math, based directly on the OIT 113 modules
 - **Quizzes** — exam-style multiple choice with instant feedback and explanations
 - **Flashcards** — flip-card drill with "got it / needs review" tracking
