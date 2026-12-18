@@ -75,7 +75,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
 
   const isOwner = user === OWNER;
   const builtInTopics = useMemo(
-    () => (isOwner ? getTopics() : getPersonTopics(user)),
+    () => (isOwner ? [...getTopics(), ...getPersonTopics(user)] : getPersonTopics(user)),
     [isOwner, user],
   );
   const topics = useMemo(

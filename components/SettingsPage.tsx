@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import PersonAvatar from "@/components/PersonAvatar";
 import { useState, type FormEvent } from "react";
 import {
   OWNER,
@@ -140,9 +141,7 @@ export default function SettingsPage() {
             const active = name === user;
             return (
               <li key={name} className="flex items-center gap-3 py-3">
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-indigo-100 font-bold text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300">
-                  {name.trim().slice(0, 2).toLocaleUpperCase()}
-                </span>
+                <PersonAvatar name={name} className="h-10 w-10" />
                 <div className="min-w-0 flex-1">
                   <p className="truncate font-semibold">
                     {name}

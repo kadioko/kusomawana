@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
+import PersonAvatar from "@/components/PersonAvatar";
 import SettingsLink from "@/components/SettingsLink";
 import {
   PEOPLE_KEY,
@@ -79,7 +80,7 @@ export default function StudyGate({ children }: StudyGateProps) {
         <div className="mt-4 grid gap-3 sm:grid-cols-2">
           {filteredPeople.map((person) => (
             <button key={person} onClick={() => choosePerson(person)} className="flex items-center gap-3 rounded-2xl border border-zinc-200 bg-white p-4 text-left shadow-sm transition hover:-translate-y-0.5 hover:border-indigo-400 hover:shadow-md dark:border-zinc-800 dark:bg-zinc-900">
-              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-indigo-100 font-bold text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300">{person.trim().slice(0, 2).toLocaleUpperCase()}</span>
+              <PersonAvatar name={person} className="h-11 w-11" />
               <span className="min-w-0 flex-1 truncate font-semibold">{person}</span>
               <span aria-hidden="true" className="text-xl text-indigo-600">→</span>
             </button>

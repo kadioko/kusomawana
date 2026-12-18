@@ -11,14 +11,19 @@ import { joshuaStart } from "./joshua-start";
 import { joshuaTopics } from "./joshua";
 import { graceAdvancedOne } from "./grace-paper-1";
 import { graceAdvancedTwo } from "./grace-paper-2";
+import { graceWorked } from "./grace-worked";
+import { jenniferWorked } from "./jennifer-worked";
+import { joshuaWorked } from "./joshua-worked";
+import { kadiokoLife } from "./kadioko-life";
 
 /**
- * Built-in topics for people other than the owner. The owner's OIT 113 topics live in content/index.ts.
- * Each list runs from "start here" through to the harder topics.
+ * Built-in topics for each person. The owner's OIT 113 topics live in content/index.ts and are shown with theirs.
+ * Each list runs from "start here" through to the harder topics, then the worked practice.
  * Keys are lower-case names, so "Joshua" and "joshua" match.
  */
 const topicsByPerson = new Map<string, Topic[]>([
-  ["joshua", [...joshuaStart, ...joshuaTopics, ...joshuaPractice, ...joshuaAdvanced]],
+  ["kadioko", kadiokoLife],
+  ["joshua", [...joshuaStart, ...joshuaTopics, ...joshuaPractice, ...joshuaAdvanced, ...joshuaWorked]],
   [
     "jennifer",
     [
@@ -29,9 +34,10 @@ const topicsByPerson = new Map<string, Topic[]>([
       ...jenniferTopics,
       ...jenniferMore,
       ...jenniferSystems,
+      ...jenniferWorked,
     ],
   ],
-  ["grace", [...graceAdvancedOne, ...graceAdvancedTwo]],
+  ["grace", [...graceAdvancedOne, ...graceAdvancedTwo, ...graceWorked]],
 ]);
 
 export function getPersonTopics(name: string | null): Topic[] {

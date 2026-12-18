@@ -4,16 +4,18 @@ import { useSyncExternalStore } from "react";
 import { setLocalStorageItem } from "@/lib/use-local-storage";
 
 /** The person who owns the built-in OIT 113 course content. */
-export const OWNER = "AJ";
+export const OWNER = "Kadioko";
 
 export const USER_KEY = "kusoma-wana-user";
 export const PEOPLE_KEY = "kusoma-wana-people";
-export const DEFAULT_PEOPLE = [OWNER, "Joshua", "Jennifer", "Grace"];
+export const DEFAULT_PEOPLE = [OWNER, "AJ", "Joshua", "Jennifer", "Grace"];
 /** Defaults added after some devices had already saved their own list. */
 const LATER_DEFAULTS = ["Grace"];
-/** Marks that a device has had LATER_DEFAULTS added to its saved list. */
+/** The owner before Kadioko. Their custom topics move to the owner once. */
+const PREVIOUS_OWNER = "AJ";
+/** Marks that a device has had the latest upgrade to its saved people list. */
 export const PEOPLE_VERSION_KEY = "kusoma-wana-people-version";
-const PEOPLE_VERSION = "2";
+const PEOPLE_VERSION = "3";
 const TOPICS_KEY_PREFIX = "kusoma-wana-topics";
 const PROGRESS_KEY_PREFIX = "kusoma-wana-progress";
 
@@ -56,6 +58,15 @@ export function addLaterDefaults() {
     } catch {
       // A damaged list is left alone. readPeople already falls back to the defaults.
     }
+  }
+  // AJ owned the course before Kadioko. Carry AJ's custom topics over to the owner, once, if the owner has none.
+  try {
+    const previous = window.localStorage.getItem(topicsStorageKey(PREVIOUS_OWNER));
+    if (previous && !window.localStorage.getItem(topicsStorageKey(OWNER))) {
+      setLocalStorageItem(topicsStorageKey(OWNER), previous);
+    }
+  } catch {
+    // Storage unavailable, so there is nothing to carry over.
   }
   setLocalStorageItem(PEOPLE_VERSION_KEY, PEOPLE_VERSION);
 }
