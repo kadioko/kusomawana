@@ -7,6 +7,11 @@ import SavingsGoalCalculator from "@/components/calc/SavingsGoalCalculator";
 import LoanCalculator from "@/components/calc/LoanCalculator";
 import BreakEvenCalculator from "@/components/calc/BreakEvenCalculator";
 import LedgerChecker from "@/components/calc/LedgerChecker";
+import DepreciationCalculator from "@/components/calc/DepreciationCalculator";
+import BankReconciliation from "@/components/calc/BankReconciliation";
+import InventoryValuation from "@/components/calc/InventoryValuation";
+import SubnetCalculator from "@/components/calc/SubnetCalculator";
+import StackQueueSimulator from "@/components/calc/StackQueueSimulator";
 
 export const metadata = {
   title: "Calculators — Kusoma wana",
@@ -39,9 +44,20 @@ export default function ToolsPage() {
 
       <section className="mt-12 space-y-6">
         <h2 className="text-sm font-semibold uppercase tracking-widest text-zinc-500">
-          Accounts
+          Accounting
         </h2>
         <LedgerChecker />
+        <DepreciationCalculator />
+        <BankReconciliation />
+        <InventoryValuation />
+      </section>
+
+      <section className="mt-12 space-y-6">
+        <h2 className="text-sm font-semibold uppercase tracking-widest text-zinc-500">
+          Computer science
+        </h2>
+        <SubnetCalculator />
+        <StackQueueSimulator />
       </section>
 
       <section className="mt-12 space-y-6">
